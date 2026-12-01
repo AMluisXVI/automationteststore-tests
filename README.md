@@ -8,7 +8,7 @@
 
 > **In short (EN):** BDD UI test suite for automationteststore.com written in C#/.NET 8 with Selenium WebDriver, Reqnroll and xUnit.
 > 14 scenarios (registration, boundary-value validation of the login name, special offers across all pages) run **in parallel on Chrome and Firefox**,
-> data-driven from JSON, with Serilog logs, screenshots on failure, a test plan and a test report. GitHub Actions runs the suite headless on every push.
+> data-driven from JSON, with Serilog logs, screenshots on failure, a test plan and a test report. GitHub Actions runs the suite headless on every push. [Full English version below ↓](#english-version)
 
 **Lo más destacado:** 14 escenarios · Chrome y Firefox en paralelo · Page Object + Singleton + Factory Method · datos en JSON · valores límite · logs con Serilog · captura en cada fallo · [plan de pruebas](docs/TEST_PLAN.md) · [informe](docs/TEST_REPORT.md) · CI en GitHub Actions.
 
@@ -211,6 +211,41 @@ Cada `dotnet test` vuelve a generar:
 - La tienda también puede responder *503 Service Unavailable* (servidor saturado). Eso no se reintenta:
   el escenario falla y se guarda una captura junto al log (`logs/failed-<fecha-hora>.png`), que muestra el 503.
   Todo escenario que falla deja su captura.
+
+<a id="english-version"></a>
+<img src=".github/readme/s07.svg" width="100%" alt="English version"/>
+
+**The task.** Automate three use cases on [automationteststore.com](https://automationteststore.com), runnable in parallel on Chrome and Firefox, with logs and data-driven tests:
+
+| Use case | What the test does |
+|---|---|
+| **UC-1** Create an account | Opens "Login or register", chooses "I am a new customer", fills every required field and checks that "My Account" opens and the header says "Welcome back" with the user's first name. A unique login name and email are generated on every run. |
+| **UC-2** Registration validation | Boundary values for the login name: 4, 5, 64 and 65 characters. The error under "Login name" must appear for 4 and 65 and not for 5 and 64. |
+| **UC-3** Special offers | Opens "Specials" and checks that every product on every page has a discount. |
+
+**How it is built.**
+
+| Requirement | Where and how |
+|---|---|
+| Selenium WebDriver | `Core/DriverManager` is a **Singleton** with one browser per thread (`ThreadLocal`); `Core/DriverFactory` is a **Factory Method** that returns a configured Chrome or Firefox. |
+| Page Object Model | One class per page in `Pages/`, plus `HeaderComponent`; all inherit explicit waits from `BasePage`. |
+| BDD | **Reqnroll** scenarios in `Features/*.feature`, step code in `Steps/`, setup and teardown in `Hooks/`. |
+| Assertions | FluentAssertions; UC-3 uses `AssertionScope` to list every product without a discount in one run. |
+| Data-driven | `TestData/testdata.json` holds users and login-name rules; `Examples` tables only pick the case. |
+| Parallel runs | xUnit runs the three features at once (up to 4 threads), each thread with its own browser. |
+| Logs and evidence | Serilog logs per thread, browser and scenario; a screenshot is saved when a scenario fails. |
+| Selectors | CSS only, chosen by stability: `id` first, then meaningful attributes and classes, structure only as a last resort. |
+
+**Run it.** Needs the .NET 8 SDK, Chrome and Firefox (Selenium Manager downloads the drivers).
+
+```bash
+dotnet test                                   # all 14 tests
+ATS_Headless=true dotnet test                 # headless, as in CI
+dotnet test --filter "FullyQualifiedName~UC_3"
+dotnet test --filter "DisplayName~Firefox"
+```
+
+**Reports.** [Test plan](docs/TEST_PLAN.md) · [Test report](docs/TEST_REPORT.md) (14 of 14 passed) · [Reqnroll HTML report](docs/execution-report.html). These documents are in Spanish.
 
 <br>
 
