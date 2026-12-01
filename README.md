@@ -1,4 +1,18 @@
-# AutomationTestStore: automatización de pruebas de UI (tarea final)
+# AutomationTestStore: pruebas de UI automatizadas (Selenium + C# + BDD)
+
+[![UI tests](https://github.com/AMluisXVI/automationteststore-tests/actions/workflows/ui-tests.yml/badge.svg)](https://github.com/AMluisXVI/automationteststore-tests/actions/workflows/ui-tests.yml)
+![C#](https://img.shields.io/badge/C%23-.NET_8-512BD4?style=flat-square&logo=dotnet)
+![Selenium](https://img.shields.io/badge/Selenium-WebDriver-43B02A?style=flat-square&logo=selenium)
+![Reqnroll](https://img.shields.io/badge/Reqnroll-BDD-23D96C?style=flat-square&logo=cucumber)
+![xUnit](https://img.shields.io/badge/xUnit-parallel-512BD4?style=flat-square)
+
+> **In short (EN):** BDD UI test suite for automationteststore.com written in C#/.NET 8 with Selenium WebDriver, Reqnroll and xUnit.
+> 14 scenarios (registration, boundary-value validation of the login name, special offers across all pages) run **in parallel on Chrome and Firefox**,
+> data-driven from JSON, with Serilog logs, screenshots on failure, a test plan and a test report. GitHub Actions runs the suite headless on every push.
+
+**Lo más destacado:** 14 escenarios · Chrome y Firefox en paralelo · Page Object + Singleton + Factory Method · datos en JSON · valores límite · logs con Serilog · captura en cada fallo · [plan de pruebas](docs/TEST_PLAN.md) · [informe](docs/TEST_REPORT.md) · CI en GitHub Actions.
+
+## Proyecto (tarea final)
 
 Este proyecto contiene pruebas automáticas para la tienda de prueba https://automationteststore.com.
 Un programa abre un navegador real (Chrome o Firefox), hace clic y escribe en la web como una persona,
@@ -144,6 +158,8 @@ Ejecutar sin ventanas visibles (modo headless, útil en un servidor de CI). Cual
 ```bash
 ATS_Headless=true dotnet test
 ```
+
+En CI (`.github/workflows/ui-tests.yml`) se ejecuta así en cada push y pull request a `main`, y el informe HTML, los logs y las capturas quedan como artefacto del run.
 
 Ejecutar solo un caso de uso:
 
