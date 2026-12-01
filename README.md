@@ -1,10 +1,10 @@
-# AutomationTestStore: pruebas de UI automatizadas (Selenium + C# + BDD)
+<div align="center">
 
-[![UI tests](https://github.com/AMluisXVI/automationteststore-tests/actions/workflows/ui-tests.yml/badge.svg)](https://github.com/AMluisXVI/automationteststore-tests/actions/workflows/ui-tests.yml)
-![C#](https://img.shields.io/badge/C%23-.NET_8-512BD4?style=flat-square&logo=dotnet)
-![Selenium](https://img.shields.io/badge/Selenium-WebDriver-43B02A?style=flat-square&logo=selenium)
-![Reqnroll](https://img.shields.io/badge/Reqnroll-BDD-23D96C?style=flat-square&logo=cucumber)
-![xUnit](https://img.shields.io/badge/xUnit-parallel-512BD4?style=flat-square)
+<img src=".github/readme/header.svg" width="100%" alt="AutomationTestStore: pruebas de UI automatizadas (Selenium + C# + BDD)"/>
+
+[![UI tests](https://github.com/AMluisXVI/automationteststore-tests/actions/workflows/ui-tests.yml/badge.svg)](https://github.com/AMluisXVI/automationteststore-tests/actions/workflows/ui-tests.yml) ![C#](https://img.shields.io/badge/C%23-.NET_8-512BD4?style=flat-square&logo=dotnet&logoColor=512BD4&labelColor=000000) ![Selenium](https://img.shields.io/badge/Selenium-WebDriver-43B02A?style=flat-square&logo=selenium&logoColor=43B02A&labelColor=000000) ![Reqnroll](https://img.shields.io/badge/Reqnroll-BDD-23D96C?style=flat-square&logo=cucumber&logoColor=23D96C&labelColor=000000) ![xUnit](https://img.shields.io/badge/xUnit-parallel-512BD4?style=flat-square&labelColor=000000)
+
+</div>
 
 > **In short (EN):** BDD UI test suite for automationteststore.com written in C#/.NET 8 with Selenium WebDriver, Reqnroll and xUnit.
 > 14 scenarios (registration, boundary-value validation of the login name, special offers across all pages) run **in parallel on Chrome and Firefox**,
@@ -12,13 +12,17 @@
 
 **Lo más destacado:** 14 escenarios · Chrome y Firefox en paralelo · Page Object + Singleton + Factory Method · datos en JSON · valores límite · logs con Serilog · captura en cada fallo · [plan de pruebas](docs/TEST_PLAN.md) · [informe](docs/TEST_REPORT.md) · CI en GitHub Actions.
 
-## Proyecto (tarea final)
+<a id="proyecto-tarea-final"></a>
+<img src=".github/readme/s01.svg" width="100%" alt="Proyecto (tarea final)"/>
+
 
 Este proyecto contiene pruebas automáticas para la tienda de prueba https://automationteststore.com.
 Un programa abre un navegador real (Chrome o Firefox), hace clic y escribe en la web como una persona,
 y luego comprueba que la web responde como debe. Si algo no cuadra, la prueba falla y lo dice en el log.
 
-## La tarea
+<a id="la-tarea"></a>
+<img src=".github/readme/s02.svg" width="100%" alt="La tarea"/>
+
 
 **UC-1: crear una cuenta nueva**
 
@@ -57,7 +61,9 @@ Herramientas pedidas:
 - [Opcional] Enfoque: BDD.
 - [Opcional] Logger: Serilog.
 
-## Cómo está resuelto
+<a id="cómo-está-resuelto"></a>
+<img src=".github/readme/s03.svg" width="100%" alt="Cómo está resuelto"/>
+
 
 | Requisito | Dónde y cómo |
 |---|---|
@@ -137,7 +143,9 @@ AutomationTestStore.Tests/
 
 Cada capa solo usa las de debajo: `Core` no conoce las páginas, `Pages` no conoce los pasos, y `Steps` junta todo.
 
-## Cómo ejecutarlo
+<a id="cómo-ejecutarlo"></a>
+<img src=".github/readme/s04.svg" width="100%" alt="Cómo ejecutarlo"/>
+
 
 Necesitas:
 
@@ -173,7 +181,9 @@ Ejecutar solo en un navegador:
 dotnet test --filter "DisplayName~Firefox"
 ```
 
-## Informes
+<a id="informes"></a>
+<img src=".github/readme/s05.svg" width="100%" alt="Informes"/>
+
 
 - [Plan de pruebas](docs/TEST_PLAN.md): qué se prueba, cómo, los casos de prueba y los riesgos.
 - [Informe de ejecución](docs/TEST_REPORT.md): resultados de la ejecución reportada (14 de 14 pasaron).
@@ -184,7 +194,9 @@ Cada `dotnet test` vuelve a generar:
 - el informe HTML en `AutomationTestStore.Tests/bin/Debug/net8.0/reports/reqnroll_report.html`;
 - el log en `AutomationTestStore.Tests/bin/Debug/net8.0/logs/`.
 
-## Notas
+<a id="notas"></a>
+<img src=".github/readme/s06.svg" width="100%" alt="Notas"/>
+
 
 - **UC-1 crea una cuenta real** en la tienda pública cada vez que se ejecuta. Por eso el login name y el email
   se generan únicos en cada ejecución; si se repitieran, la tienda diría que ya existen.
@@ -199,3 +211,16 @@ Cada `dotnet test` vuelve a generar:
 - La tienda también puede responder *503 Service Unavailable* (servidor saturado). Eso no se reintenta:
   el escenario falla y se guarda una captura junto al log (`logs/failed-<fecha-hora>.png`), que muestra el 503.
   Todo escenario que falla deja su captura.
+
+<br>
+
+<div align="center">
+
+<a href="https://github.com/AMluisXVI"><img src="https://img.shields.io/badge/MORE_PROJECTS-000000?style=flat-square&logo=github&logoColor=e6edf3"/></a>
+<a href="https://amluisxvi.github.io"><img src="https://img.shields.io/badge/PORTFOLIO-000000?style=flat-square&logo=googlechrome&logoColor=ffb86c"/></a>
+<a href="https://www.linkedin.com/in/amluis16/"><img src="https://img.shields.io/badge/LINKEDIN-000000?style=flat-square&logo=linkedin&logoColor=58a6ff"/></a>
+
+<br><br>
+<img src=".github/readme/footer.svg" width="100%"/>
+
+</div>
