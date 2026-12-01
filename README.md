@@ -1,0 +1,185 @@
+# AutomationTestStore: automatización de pruebas de UI (tarea final)
+
+Este proyecto contiene pruebas automáticas para la tienda de prueba https://automationteststore.com.
+Un programa abre un navegador real (Chrome o Firefox), hace clic y escribe en la web como una persona,
+y luego comprueba que la web responde como debe. Si algo no cuadra, la prueba falla y lo dice en el log.
+
+## La tarea
+
+**UC-1: crear una cuenta nueva**
+
+- Abrir la página "Login or register".
+- Pulsar "Continue" en la sección "I am a new customer.".
+- Rellenar todos los campos obligatorios del formulario de registro y pulsar "Continue".
+- Comprobar que la sesión se ha iniciado con la cuenta creada:
+  - se muestra la página "My Account" y contiene el nombre del usuario;
+  - la cabecera muestra "Welcome back <nombre_del_usuario>".
+
+**UC-2: mensajes de validación del formulario de registro**
+
+- Abrir la página "Login or register".
+- Pulsar "Continue" en la sección "I am a new customer.".
+- Dejar todos los campos vacíos y pulsar "Continue".
+- Comprobar que debajo del campo "Login name" aparece el mensaje
+  "Login name must be alphanumeric only and between <min> and <max> characters!"
+  cada vez que el usuario escribe un valor fuera del rango válido.
+
+**UC-3: ofertas especiales**
+
+- Abrir la página "Special offers" pulsando "Specials" en la cabecera.
+- Comprobar que todos los productos de la página tienen descuento.
+
+Además, los tres casos (UC-1, UC-2 y UC-3) deben poder ejecutarse **en paralelo**, tener **logs** que muestren
+qué está pasando y usar **pruebas guiadas por datos** (data-driven).
+
+Herramientas pedidas:
+
+- Herramienta de automatización: Selenium WebDriver.
+- Navegadores: Chrome y Firefox.
+- Localizadores: CSS.
+- Ejecutor de pruebas: xUnit.
+- Aserciones: FluentAssertions.
+- [Opcional] Patrones: Singleton, Factory Method, Abstract Factory.
+- [Opcional] Enfoque: BDD.
+- [Opcional] Logger: Serilog.
+
+## Cómo está resuelto
+
+| Requisito | Dónde y cómo |
+|---|---|
+| Selenium WebDriver | `Core/DriverManager` es un **Singleton**: hay un único gestor de navegadores y cada hilo tiene su propio navegador (`ThreadLocal`). `Core/DriverFactory` es un **Factory Method**: recibe "Chrome" o "Firefox" y devuelve el navegador ya configurado (ventana maximizada, modo headless opcional, tiempos de espera). |
+| Chrome y Firefox | Cada escenario tiene una columna `browser` en su tabla `Examples`, así que cada caso se ejecuta en los dos navegadores. |
+| Localizadores CSS | Todos los elementos se buscan con selectores CSS (ids, names, clases). Están como constantes al principio de cada page object, para cambiarlos en un solo sitio. Ver [Elección de selectores](#elección-de-selectores). |
+| Page Object | Cada página de la web es una clase en `Pages/` que sabe cómo usarla: `HomePage`, `LoginOrRegisterPage`, `RegisterPage`, `AccountCreatedPage`, `MyAccountPage` y `SpecialsPage`. La cabecera, que aparece en todas, es `Pages/Components/HeaderComponent`. Todas heredan de `BasePage`, que tiene las esperas explícitas. |
+| xUnit + BDD | **Reqnroll** (`Reqnroll.xUnit`). Los escenarios están escritos en lenguaje casi natural en `Features/*.feature`; el código de cada paso está en `Steps/`; lo que pasa antes y después de cada escenario está en `Hooks/`. |
+| FluentAssertions | Las comprobaciones se leen como frases (`.Should().Be(...)`). En UC-3, `AssertionScope` revisa todos los productos y lista juntos todos los que no tienen descuento, en vez de parar en el primero. |
+| Data-driven | `TestData/testdata.json` guarda los datos de los usuarios y el rango válido del login name (5 a 64). Las tablas `Examples` solo dicen qué usuario o qué caso usar, y el código lee los valores del JSON. |
+| Ejecución en paralelo | xUnit ejecuta los tres features a la vez (`xunit.runner.json`, hasta 4 hilos). Cada hilo abre su propio navegador, así que no se pisan. |
+| Logs | **Serilog** escribe en la consola y en `bin/Debug/net8.0/logs/run-<fecha-hora>.log`. Cada línea dice el hilo, el navegador y el escenario, para poder seguir cada prueba aunque corran a la vez. |
+
+### Elección de selectores
+
+Un selector es la "dirección" de un elemento dentro de la página. Un buen selector apunta a un único elemento,
+lo hace por algo que **no cambia** cuando la web cambia de diseño y se entiende al leerlo.
+Por eso se eligieron en este orden de preferencia:
+
+1. **`id`** (`#...`): es único en la página por definición y es lo más estable y rápido.
+   Se usa siempre que el elemento tiene uno.
+2. **Atributo con significado** (`[title='Continue']`, `[href*='account/login']`): describe *qué es*
+   el elemento (el botón "Continue", el enlace al login), no dónde está ni cómo se ve.
+3. **Clase con significado** (`.pricenew`, `.priceold`, `.menu_specials`): la web usa esas clases
+   para marcar qué es cada cosa, así que son estables.
+4. **Estructura** (`>`, `:not()`, `:has()`): solo cuando no hay nada mejor, y siempre lo más corta posible.
+
+Lo que se evitó a propósito:
+
+- **XPath**: la tarea pide CSS. Además, CSS es más corto, más fácil de leer y algo más rápido.
+- **Rutas largas y posiciones** (`div > div:nth-child(3) > span`): se rompen en cuanto la web añade
+  o mueve un bloque.
+- **Buscar por el texto visible**: cambia si la web cambia el texto o el idioma.
+
+| Elemento | Selector | Por qué este |
+|---|---|---|
+| Campos del registro | `#AccountFrm_firstname`, `#AccountFrm_loginname`, ... | Cada campo tiene su propio `id`: único y estable. |
+| Botón "Continue" del registro | `#AccountFrm button[title='Continue']` | Hay varios botones "Continue" en la web. El `id` del formulario dice *cuál* y el `title` dice *qué* botón. |
+| Botón "Continue" de "I am a new customer" | `#accountFrm button[title='Continue']` | Igual: la página tiene dos formularios (cliente nuevo y login), y el `id` elige el correcto. |
+| Error del login name | `.form-group:has(#AccountFrm_loginname) .help-block` | El mensaje no tiene `id`. `:has()` busca "el bloque que contiene el campo login name" y dentro su mensaje de ayuda, así no se confunde con los errores de los otros campos. |
+| Enlace "Login or register" | `#customer_menu_top a[href*='account/login']` | El menú tiene `id`, y el `href` dice a dónde lleva el enlace, que no cambia aunque cambie el texto. |
+| Enlace "Specials" | `#main_menu_top a.menu_specials` | El menú principal tiene `id`, y la web marca ese enlace con su propia clase. |
+| Tarjetas de producto | `.thumbnails.grid > div:not(.clearfix)` | Los productos son los hijos directos de la rejilla. La web mete entre ellos `div.clearfix` vacíos solo para el diseño, y `:not()` los quita. |
+| Nombre, precio nuevo y precio viejo | `.prdocutname`, `.pricenew`, `.priceold` | Se buscan **dentro de cada tarjeta**, no en toda la página, para que cada precio vaya con su producto. `.prdocutname` está mal escrito, pero es el nombre real de la clase en la web. |
+| Botón ">" de la paginación | `ul.pagination li:not(.disabled) a[href*='page=']` | Solo enlaces activos que cambian de página. El código elige luego el que tiene el texto ">". |
+| Títulos de página | `h1.heading1` | Es el título principal de cada página en esta web. |
+
+Todos los selectores son constantes privadas al principio de su page object. Si la web cambia,
+se arregla en un solo sitio y los pasos y escenarios no se tocan.
+
+`:has()` necesita Chrome 105 o Firefox 121 o versiones más nuevas.
+
+### Cómo fluye una prueba
+
+1. `dotnet test` arranca xUnit, que encuentra los escenarios de los `.feature`.
+2. Antes de cada escenario, el hook abre el navegador indicado en la fila de `Examples`.
+3. Cada línea `Given / When / Then` llama a un método de `Steps/`.
+4. Ese método usa los page objects para hacer clic o escribir, y FluentAssertions para comprobar el resultado.
+5. Al terminar, el hook cierra el navegador. Si el escenario falló, antes guarda una captura de pantalla.
+
+### Estructura del proyecto
+
+```
+AutomationTestStore.Tests/
+  Core/         piezas comunes: DriverManager, DriverFactory, BrowserType,
+                TestSettings (configuración), TestDataProvider (lee el JSON), LoggerConfig
+  Pages/        page objects (+ Components/HeaderComponent)
+  Features/     escenarios BDD: UC1_Registration, UC2_RegistrationValidation, UC3_SpecialOffers
+  Steps/        código de cada paso de los escenarios
+  Hooks/        abrir y cerrar el navegador, logs por escenario
+  Models/       UserData (datos de un usuario), LoginNameRules (reglas de longitud)
+  TestData/     testdata.json
+  appsettings.json   URL de la tienda, headless, tiempos de espera
+  xunit.runner.json  configuración del paralelo
+  reqnroll.json      informe HTML
+```
+
+Cada capa solo usa las de debajo: `Core` no conoce las páginas, `Pages` no conoce los pasos, y `Steps` junta todo.
+
+## Cómo ejecutarlo
+
+Necesitas:
+
+- .NET SDK 8 o superior. El proyecto apunta a net8.0 y funciona también con un runtime más nuevo.
+- Google Chrome y Mozilla Firefox instalados.
+
+No hace falta descargar drivers a mano: Selenium Manager descarga los que tocan para tu versión de cada navegador.
+
+Ejecutar todas las pruebas (14 en total: UC-1 ×4 (2 usuarios × 2 navegadores), UC-2 ×8 (4 longitudes × 2 navegadores), UC-3 ×2 (1 por navegador)):
+
+```bash
+dotnet test
+```
+
+Ejecutar sin ventanas visibles (modo headless, útil en un servidor de CI). Cualquier valor de
+`appsettings.json` se puede cambiar con una variable de entorno que empiece por `ATS_`:
+
+```bash
+ATS_Headless=true dotnet test
+```
+
+Ejecutar solo un caso de uso:
+
+```bash
+dotnet test --filter "FullyQualifiedName~UC_3"
+```
+
+Ejecutar solo en un navegador:
+
+```bash
+dotnet test --filter "DisplayName~Firefox"
+```
+
+## Informes
+
+- [Plan de pruebas](docs/TEST_PLAN.md): qué se prueba, cómo, los casos de prueba y los riesgos.
+- [Informe de ejecución](docs/TEST_REPORT.md): resultados de la ejecución reportada (14 de 14 pasaron).
+- [Informe HTML de esa ejecución](docs/execution-report.html): informe de Reqnroll con cada paso.
+
+Cada `dotnet test` vuelve a generar:
+
+- el informe HTML en `AutomationTestStore.Tests/bin/Debug/net8.0/reports/reqnroll_report.html`;
+- el log en `AutomationTestStore.Tests/bin/Debug/net8.0/logs/`.
+
+## Notas
+
+- **UC-1 crea una cuenta real** en la tienda pública cada vez que se ejecuta. Por eso el login name y el email
+  se generan únicos en cada ejecución; si se repitieran, la tienda diría que ya existen.
+- La tienda saluda por el **nombre de pila** ("Welcome back John"), no por el login name.
+  Por eso UC-1 comprueba el nombre que viene en los datos de prueba.
+- UC-2 prueba los **valores límite**: 4, 5, 64 y 65 caracteres. El rango válido es de 5 a 64 (está en `testdata.json`).
+  Con 4 y 65 debe salir el error; con 5 y 64, no. Los errores suelen estar justo en los bordes, por eso se prueban esos.
+- UC-3 recorre **todas las páginas** de ofertas, no solo la primera. Tiene un tope de 50 páginas para que,
+  si la paginación de la web fallara, la prueba termine con un mensaje claro en vez de quedarse en bucle.
+- La tienda pública a veces va lenta. Si la página de inicio tarda más de 30 s en cargar, se reintenta
+  una vez; si vuelve a tardar, el escenario falla.
+- La tienda también puede responder *503 Service Unavailable* (servidor saturado). Eso no se reintenta:
+  el escenario falla y se guarda una captura junto al log (`logs/failed-<fecha-hora>.png`), que muestra el 503.
+  Todo escenario que falla deja su captura.
