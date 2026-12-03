@@ -146,40 +146,149 @@ Cada capa solo usa las de debajo: `Core` no conoce las páginas, `Pages` no cono
 <a id="cómo-ejecutarlo"></a>
 <img src=".github/readme/s04.svg" width="100%" alt="Cómo ejecutarlo"/>
 
+Esta guía es para alguien que nunca ha ejecutado un proyecto .NET. Todos los comandos se escriben en una
+**terminal**:
 
-Necesitas:
+- **Windows:** abre "PowerShell" (búscalo en el menú Inicio).
+- **macOS:** abre "Terminal" (en Aplicaciones → Utilidades).
+- **Linux:** abre la terminal de tu escritorio.
 
-- .NET SDK 8 o superior. El proyecto apunta a net8.0 y funciona también con un runtime más nuevo.
-- Google Chrome y Mozilla Firefox instalados.
+### 1. Instalar lo necesario
 
-No hace falta descargar drivers a mano: Selenium Manager descarga los que tocan para tu versión de cada navegador.
+| Qué | Para qué | Cómo comprobar que ya lo tienes |
+|---|---|---|
+| **.NET SDK 8** (o más nuevo) | Compilar y ejecutar las pruebas | `dotnet --version` muestra `8.x.x` o mayor |
+| **Git** | Descargar el proyecto | `git --version` muestra una versión |
+| **Google Chrome** | Navegador de las pruebas | Abre en tu equipo |
+| **Mozilla Firefox** | Navegador de las pruebas | Abre en tu equipo |
 
-Ejecutar todas las pruebas (14 en total: UC-1 ×4 (2 usuarios × 2 navegadores), UC-2 ×8 (4 longitudes × 2 navegadores), UC-3 ×2 (1 por navegador)):
+Si al comprobarlo sale *"no se reconoce el comando"* o *"command not found"*, no está instalado.
+Instálalo con el comando de tu sistema:
+
+**Windows (PowerShell):**
+
+```powershell
+winget install Microsoft.DotNet.SDK.8
+winget install Git.Git
+winget install Google.Chrome
+winget install Mozilla.Firefox
+```
+
+**macOS (con [Homebrew](https://brew.sh)):**
+
+```bash
+brew install --cask dotnet-sdk
+brew install git
+brew install --cask google-chrome firefox
+```
+
+**Linux (Ubuntu/Debian):**
+
+```bash
+sudo apt update
+sudo apt install -y dotnet-sdk-8.0 git firefox
+```
+
+Chrome en Linux se descarga de https://www.google.com/chrome/. Si tu sistema no encuentra `dotnet-sdk-8.0`,
+sigue la guía oficial: https://dotnet.microsoft.com/download/dotnet/8.0.
+
+**Después de instalar, cierra la terminal y abre una nueva**, para que reconozca los programas nuevos.
+Vuelve a comprobar con `dotnet --version`.
+
+No hace falta instalar drivers de navegador (chromedriver, geckodriver): Selenium Manager descarga
+solo el que corresponde a tu versión de Chrome y de Firefox la primera vez.
+
+### 2. Descargar el proyecto
+
+```bash
+git clone https://github.com/AMluisXVI/automationteststore-tests.git
+```
+
+```bash
+cd automationteststore-tests
+```
+
+El segundo comando te mete en la carpeta del proyecto. **Todos los comandos siguientes se ejecutan desde ahí.**
+
+### 3. Ejecutar todas las pruebas
 
 ```bash
 dotnet test
 ```
 
-Ejecutar sin ventanas visibles (modo headless, útil en un servidor de CI). Cualquier valor de
-`appsettings.json` se puede cambiar con una variable de entorno que empiece por `ATS_`:
+Qué va a pasar:
+
+- La primera vez tarda más: descarga las librerías del proyecto (NuGet) y los drivers de los navegadores.
+- Verás abrirse y cerrarse ventanas de Chrome y Firefox, varias a la vez (las pruebas corren en paralelo).
+  **No las toques** mientras trabajan.
+- Tarda unos 2 o 3 minutos en total.
+
+Al final verás una línea de resumen como esta. Si dice `Failed: 0`, todo ha ido bien:
+
+```
+Passed!  - Failed:     0, Passed:    14, Skipped:     0, Total:    14
+```
+
+Si tu sistema está en español, sale traducida: `Correctas! - Con error: 0, Superado: 14, ... Total: 14`.
+
+Son 14 ejecuciones: UC-1 ×4 (2 usuarios × 2 navegadores), UC-2 ×8 (4 longitudes × 2 navegadores) y UC-3 ×2 (1 por navegador).
+
+Para parar las pruebas a mitad, pulsa `Ctrl + C`.
+
+### 4. Otras formas de ejecutarlas
+
+**Sin ventanas visibles (modo headless).** Los navegadores trabajan por detrás, sin abrir ventanas.
+Es lo que se usa en un servidor de integración continua (CI).
+
+Linux / macOS:
 
 ```bash
 ATS_Headless=true dotnet test
 ```
 
-En CI (`.github/workflows/ui-tests.yml`) se ejecuta así en cada push y pull request a `main`, y el informe HTML, los logs y las capturas quedan como artefacto del run.
+Windows (PowerShell):
 
-Ejecutar solo un caso de uso:
+```powershell
+$env:ATS_Headless="true"; dotnet test
+```
+
+En PowerShell la variable se queda puesta hasta que cierres la terminal. Para volver a ver las ventanas
+sin cerrarla: `Remove-Item Env:ATS_Headless`.
+
+Cualquier valor de `appsettings.json` se cambia igual, con el prefijo `ATS_`
+(por ejemplo `ATS_PageLoadTimeoutSeconds=60`).
+
+En CI (`.github/workflows/ui-tests.yml`) las pruebas se ejecutan así, en modo headless, en cada push y pull request a `main`. El informe HTML, los logs y las capturas quedan como artefacto del run.
+
+**Solo un caso de uso** (cambia `UC_3` por `UC_1` o `UC_2`):
 
 ```bash
 dotnet test --filter "FullyQualifiedName~UC_3"
 ```
 
-Ejecutar solo en un navegador:
+**Solo un navegador** (cambia `Firefox` por `Chrome`):
 
 ```bash
 dotnet test --filter "DisplayName~Firefox"
 ```
+
+### 5. Ver los resultados
+
+Cada ejecución deja, dentro de `AutomationTestStore.Tests/bin/Debug/net8.0/`:
+
+- `reports/reqnroll_report.html`: informe con cada escenario y cada paso. Ábrelo con el navegador.
+- `logs/run-<fecha-hora>.log`: el log completo de la ejecución.
+- `logs/failed-<fecha-hora>.png`: una captura de pantalla por cada escenario que falle.
+
+### Problemas frecuentes
+
+| Qué ves | Qué hacer |
+|---|---|
+| `dotnet` no se reconoce como comando | Falta el SDK, o la terminal es anterior a instalarlo: instálalo y abre una terminal nueva. |
+| `MSB1003: Specify a project or solution file` | No estás en la carpeta del proyecto: ejecuta `cd automationteststore-tests`. |
+| Error de que no encuentra el navegador (`cannot find ... binary`) | Falta Chrome o Firefox: instálalo. |
+| Falla un escenario con *503 Service Unavailable* o por tiempo de espera | La tienda pública está saturada o lenta, no es un fallo de las pruebas. Espera unos minutos y repite. Mira la captura en `logs/`. |
+| La primera ejecución tarda mucho | Es normal: está descargando librerías y drivers. Las siguientes son más rápidas. |
 
 <a id="informes"></a>
 <img src=".github/readme/s05.svg" width="100%" alt="Informes"/>
@@ -236,7 +345,7 @@ Cada `dotnet test` vuelve a generar:
 | Logs and evidence | Serilog logs per thread, browser and scenario; a screenshot is saved when a scenario fails. |
 | Selectors | CSS only, chosen by stability: `id` first, then meaningful attributes and classes, structure only as a last resort. |
 
-**Run it.** Needs the .NET 8 SDK, Chrome and Firefox (Selenium Manager downloads the drivers).
+**Run it.** Needs the .NET 8 SDK, Git, Chrome and Firefox (Selenium Manager downloads the drivers). Clone with `git clone https://github.com/AMluisXVI/automationteststore-tests.git`, `cd automationteststore-tests`, then:
 
 ```bash
 dotnet test                                   # all 14 tests
