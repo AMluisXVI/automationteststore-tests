@@ -1,108 +1,108 @@
-# Test Plan – AutomationTestStore UI
+# Plan de pruebas – AutomationTestStore UI
 
 | | |
 |---|---|
-| **Application under test** | https://automationteststore.com (public demo store) |
-| **Test level / type** | System level, functional UI regression, automated |
-| **Version of this plan** | 1.0 – 2026-11-19 |
+| **Aplicación bajo prueba** | https://automationteststore.com (tienda pública de demostración) |
+| **Nivel / tipo de prueba** | Nivel de sistema, regresión funcional de interfaz, automatizada |
+| **Versión de este plan** | 1.0 – 2026-11-19 |
 
-## 1. Objective
+## 1. Objetivo
 
-Verify, with automated UI tests, three customer-facing functions of the store:
+Verificar, con pruebas automáticas de interfaz, tres funciones de la tienda que usa el cliente:
 
-- **UC-1** – a new customer can register and is logged in afterwards.
-- **UC-2** – the registration form rejects a login name whose length is outside the valid range.
-- **UC-3** – every product on the *Specials* page is shown with a discount.
+- **UC-1** – un cliente nuevo puede registrarse y queda con la sesión iniciada.
+- **UC-2** – el formulario de registro rechaza un login name cuya longitud está fuera del rango válido.
+- **UC-3** – todos los productos de la página *Specials* se muestran con descuento.
 
-The suite must run on Chrome and Firefox, in parallel, be data-driven and log its execution flow.
+La suite debe ejecutarse en Chrome y Firefox, en paralelo, estar guiada por datos (data-driven) y registrar en un log el flujo de ejecución.
 
-## 2. Scope
+## 2. Alcance
 
-**In scope**
+**Dentro del alcance**
 
-| Area | What is checked |
+| Área | Qué se comprueba |
 |---|---|
-| Registration (UC-1) | "Login or register" → "I am a new customer" → fill all required fields → account created → *My Account* page with the customer name → header shows "Welcome back &lt;name&gt;" |
-| Registration validation (UC-2) | Blank form submit shows the login name error; login name lengths at and around the limits (4, 5, 64, 65) show the error only when out of range |
-| Special offers (UC-3) | "Specials" link in the header opens the page; every product on every page of the pagination has an old and a new price, and the new price is lower |
-| Browsers | Google Chrome, Mozilla Firefox (latest stable) |
+| Registro (UC-1) | "Login or register" → "I am a new customer" → rellenar todos los campos obligatorios → cuenta creada → página *My Account* con el nombre del cliente → la cabecera muestra "Welcome back &lt;nombre&gt;" |
+| Validación del registro (UC-2) | Enviar el formulario vacío muestra el error del login name; las longitudes del login name en los límites y junto a ellos (4, 5, 64, 65) muestran el error solo cuando están fuera del rango |
+| Ofertas especiales (UC-3) | El enlace "Specials" de la cabecera abre la página; cada producto de cada página de la paginación tiene precio antiguo y precio nuevo, y el nuevo es menor |
+| Navegadores | Google Chrome y Mozilla Firefox (última versión estable) |
 
-**Out of scope**
+**Fuera del alcance**
 
-- Validation messages of fields other than *Login name*.
-- Login of an existing customer, checkout, cart, search.
-- Other browsers (Edge, Safari), mobile layouts, accessibility, performance and security testing.
-- Deleting the accounts created by UC-1 (the public demo site offers no way to do it).
+- Mensajes de validación de campos distintos de *Login name*.
+- Inicio de sesión de un cliente existente, compra, carrito y búsqueda.
+- Otros navegadores (Edge, Safari), diseño móvil, pruebas de accesibilidad, rendimiento y seguridad.
+- Borrar las cuentas que crea UC-1 (la tienda pública no ofrece forma de hacerlo).
 
-## 3. Test approach
+## 3. Enfoque de pruebas
 
-| Technique | How it is applied |
+| Técnica | Cómo se aplica |
 |---|---|
-| **BDD** | Scenarios are written in Gherkin (`Features/*.feature`) with Reqnroll; each use case is one `Scenario Outline`. |
-| **Data-driven** | Test data lives in `TestData/testdata.json`. `Examples` tables refer to it by key (`ukCustomer`, `tooShort`, …) and add the `browser` column. |
-| **Boundary value analysis** | UC-2 uses the lengths min−1, min, max, max+1 = 4, 5, 64, 65 (valid range 5–64, stored in `testdata.json`). |
-| **Equivalence partitioning** | UC-1 uses two customer profiles from different countries/regions (United Kingdom / Greater London, Spain / Madrid). |
-| **Cross-browser** | Every scenario row runs once in Chrome and once in Firefox. |
-| **Parallel execution** | xUnit runs the three feature classes in parallel; each thread owns its own browser (`DriverManager` singleton with `ThreadLocal`). |
-| **Unique data** | Login name and e-mail are generated per run, so UC-1 can be repeated without "already registered" errors. |
+| **BDD** | Los escenarios están escritos en Gherkin (`Features/*.feature`) con Reqnroll; cada caso de uso es un `Scenario Outline`. |
+| **Data-driven** | Los datos de prueba están en `TestData/testdata.json`. Las tablas `Examples` los referencian por clave (`ukCustomer`, `tooShort`, …) y añaden la columna `browser`. |
+| **Análisis de valores límite** | UC-2 usa las longitudes mín−1, mín, máx, máx+1 = 4, 5, 64, 65 (rango válido 5–64, guardado en `testdata.json`). |
+| **Partición de equivalencia** | UC-1 usa dos perfiles de cliente de países y regiones distintos (United Kingdom / Greater London, Spain / Madrid). |
+| **Cross-browser** | Cada fila de escenario se ejecuta una vez en Chrome y otra en Firefox. |
+| **Ejecución en paralelo** | xUnit ejecuta en paralelo las tres clases de feature; cada hilo tiene su propio navegador (singleton `DriverManager` con `ThreadLocal`). |
+| **Datos únicos** | El login name y el email se generan en cada ejecución, así UC-1 se puede repetir sin errores de "ya registrado". |
 
-**Tools:** .NET 8, xUnit, Reqnroll, Selenium WebDriver 4 (Selenium Manager downloads drivers), FluentAssertions, Serilog. Locators are CSS only; page interaction goes through Page Objects.
+**Herramientas:** .NET 8, xUnit, Reqnroll, Selenium WebDriver 4 (Selenium Manager descarga los drivers), FluentAssertions, Serilog. Los localizadores son solo CSS; la interacción con las páginas pasa por Page Objects.
 
-## 4. Test cases
+## 4. Casos de prueba
 
-| ID | Use case | Title | Test data (key → value) | Expected result |
+| ID | Caso de uso | Título | Datos de prueba (clave → valor) | Resultado esperado |
 |---|---|---|---|---|
-| TC-01 | UC-1 | Register a UK customer | `ukCustomer` → John Tester, London, United Kingdom / Greater London | "Your account has been created!" page; *My Account* page contains "John"; header contains "Welcome back John" |
-| TC-02 | UC-1 | Register a Spanish customer | `spainCustomer` → Lucia Prueba, Madrid, Spain / Madrid | Same as TC-01 with "Lucia" |
-| TC-03 | UC-2 | Login name too short | blank form, then `tooShort` → 4 characters | Error "Login name must be alphanumeric only and between 5 and 64 characters!" after the blank submit and after 4 characters |
-| TC-04 | UC-2 | Login name at minimum | blank form, then `minLength` → 5 characters | Error after the blank submit; **no** error after 5 characters |
-| TC-05 | UC-2 | Login name at maximum | blank form, then `maxLength` → 64 characters | Error after the blank submit; **no** error after 64 characters |
-| TC-06 | UC-2 | Login name too long | blank form, then `tooLong` → 65 characters | Error after the blank submit and after 65 characters |
-| TC-07 | UC-3 | All specials are discounted | – | Page lists at least one product; each product has an old and a new price; new price < old price, on every page of the pagination |
+| TC-01 | UC-1 | Registrar un cliente de Reino Unido | `ukCustomer` → John Tester, London, United Kingdom / Greater London | Página "Your account has been created!"; la página *My Account* contiene "John"; la cabecera contiene "Welcome back John" |
+| TC-02 | UC-1 | Registrar un cliente de España | `spainCustomer` → Lucia Prueba, Madrid, Spain / Madrid | Igual que TC-01, con "Lucia" |
+| TC-03 | UC-2 | Login name demasiado corto | formulario vacío, luego `tooShort` → 4 caracteres | Error "Login name must be alphanumeric only and between 5 and 64 characters!" tras enviar vacío y tras 4 caracteres |
+| TC-04 | UC-2 | Login name en el mínimo | formulario vacío, luego `minLength` → 5 caracteres | Error tras enviar vacío; **sin** error tras 5 caracteres |
+| TC-05 | UC-2 | Login name en el máximo | formulario vacío, luego `maxLength` → 64 caracteres | Error tras enviar vacío; **sin** error tras 64 caracteres |
+| TC-06 | UC-2 | Login name demasiado largo | formulario vacío, luego `tooLong` → 65 caracteres | Error tras enviar vacío y tras 65 caracteres |
+| TC-07 | UC-3 | Todas las ofertas tienen descuento | – | La página lista al menos un producto; cada producto tiene precio antiguo y nuevo; precio nuevo < precio antiguo, en todas las páginas de la paginación |
 
-Each test case runs in **Chrome and Firefox** → 7 cases × 2 browsers = **14 executions**.
+Cada caso de prueba se ejecuta en **Chrome y Firefox** → 7 casos × 2 navegadores = **14 ejecuciones**.
 
-Traceability: UC-1 → TC-01, TC-02 · UC-2 → TC-03 … TC-06 · UC-3 → TC-07.
+Trazabilidad: UC-1 → TC-01, TC-02 · UC-2 → TC-03 … TC-06 · UC-3 → TC-07.
 
-## 5. Test environment
+## 5. Entorno de pruebas
 
-| Item | Value |
+| Elemento | Valor |
 |---|---|
-| OS | Fedora Linux 45 (any OS with .NET 8 and the browsers works) |
-| Runtime | .NET SDK 8 or later (net8.0, rolls forward to a newer runtime) |
-| Browsers | Google Chrome (stable), Mozilla Firefox (stable) |
-| Drivers | Resolved automatically by Selenium Manager for the installed browser version |
-| Configuration | `appsettings.json`; any value can be overridden with an `ATS_` environment variable (e.g. `ATS_Headless=true`) |
-| Network | Internet access to automationteststore.com |
+| Sistema operativo | Fedora Linux 45 (sirve cualquier sistema con .NET 8 y los navegadores) |
+| Runtime | .NET SDK 8 o superior (net8.0, funciona también con un runtime más nuevo) |
+| Navegadores | Google Chrome (estable), Mozilla Firefox (estable) |
+| Drivers | Los resuelve automáticamente Selenium Manager para la versión instalada de cada navegador |
+| Configuración | `appsettings.json`; cualquier valor se puede cambiar con una variable de entorno `ATS_` (por ejemplo `ATS_Headless=true`) |
+| Red | Acceso a internet a automationteststore.com |
 
-## 6. Entry and exit criteria
+## 6. Criterios de entrada y salida
 
-**Entry**
+**Entrada**
 
-- The site is reachable and the solution builds without errors or warnings.
-- Chrome and Firefox are installed.
+- La web está accesible y la solución compila sin errores ni avisos.
+- Chrome y Firefox están instalados.
 
-**Exit**
+**Salida**
 
-- All 14 executions have run.
-- 100 % of executions pass, or every failure is analysed and reported as a product defect or a test defect.
-- Execution report (`docs/TEST_REPORT.md`) and HTML report are produced.
+- Se han ejecutado las 14 ejecuciones.
+- Pasa el 100 % de las ejecuciones, o cada fallo se analiza y se reporta como defecto del producto o defecto de la prueba.
+- Se generan el informe de ejecución (`docs/TEST_REPORT.md`) y el informe HTML.
 
-## 7. Risks and mitigations
+## 7. Riesgos y mitigaciones
 
-| Risk | Impact | Mitigation |
+| Riesgo | Impacto | Mitigación |
 |---|---|---|
-| Public demo site is slow or temporarily down | False failures | Explicit waits (10 s) and page-reload waits; one retry when the home page does not load; screenshot of every failure; re-run before reporting a defect |
-| Site content changes (number of specials, texts) | Assertions become wrong | Assertions check rules (old > new price, error only out of range), not fixed counts |
-| Specials span several pages | Products on later pages are not checked | `SpecialsPage` follows the ">" pagination link until the last page (verified manually with `limit=4`) |
-| Stale browser driver installed on the machine | Browser does not start | Selenium Manager is forced to ignore drivers on `PATH` and use the matching one |
-| Parallel runs sharing one browser | Flaky, mixed-up steps | One WebDriver per thread; one browser per scenario |
-| UC-1 creates real accounts on every run | Test data grows on the public site | Unique generated login names; accepted, as the site cannot delete accounts |
+| La tienda pública va lenta o se cae un rato | Fallos falsos | Esperas explícitas (10 s) y esperas a la recarga de página; un reintento si la página de inicio no carga; captura de cada fallo; repetir la ejecución antes de reportar un defecto |
+| Cambia el contenido de la web (número de ofertas, textos) | Las comprobaciones dejan de ser correctas | Las comprobaciones verifican reglas (precio antiguo > nuevo, error solo fuera del rango), no cantidades fijas |
+| Las ofertas ocupan varias páginas | No se comprueban los productos de las páginas siguientes | `SpecialsPage` sigue el enlace ">" de la paginación hasta la última página (verificado a mano con `limit=4`) |
+| Hay un driver de navegador viejo instalado en el equipo | El navegador no arranca | Se obliga a Selenium Manager a ignorar los drivers del `PATH` y usar el que corresponde |
+| Ejecuciones en paralelo compartiendo un navegador | Pruebas inestables, pasos mezclados | Un WebDriver por hilo; un navegador por escenario |
+| UC-1 crea cuentas reales en cada ejecución | Crecen los datos de prueba en la web pública | Login names únicos generados; se acepta, porque la web no permite borrar cuentas |
 
-## 8. Deliverables
+## 8. Entregables
 
-- Source code of the test solution and `README.md` (task description, how to run).
-- This test plan.
-- Execution report `docs/TEST_REPORT.md`.
-- HTML report generated on every run: `AutomationTestStore.Tests/bin/Debug/net8.0/reports/reqnroll_report.html` (a copy of the reported run is in `docs/execution-report.html`).
-- Execution log: `AutomationTestStore.Tests/bin/Debug/net8.0/logs/run-<timestamp>.log`.
+- Código fuente de la solución de pruebas y `README.md` (descripción de la tarea, cómo ejecutarla).
+- Este plan de pruebas.
+- Informe de ejecución `docs/TEST_REPORT.md`.
+- Informe HTML generado en cada ejecución: `AutomationTestStore.Tests/bin/Debug/net8.0/reports/reqnroll_report.html` (hay una copia de la ejecución reportada en `docs/execution-report.html`).
+- Log de ejecución: `AutomationTestStore.Tests/bin/Debug/net8.0/logs/run-<fecha-hora>.log`.

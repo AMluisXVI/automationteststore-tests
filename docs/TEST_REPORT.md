@@ -1,84 +1,84 @@
-# Test Execution Report – AutomationTestStore UI
+# Informe de ejecución de pruebas – AutomationTestStore UI
 
 | | |
 |---|---|
-| **Test plan** | [TEST_PLAN.md](TEST_PLAN.md) |
-| **Run date** | 2026-11-25, 22:09:32 – 22:11:16 (local time); the code in this repository, except the 50-page safety limit in `SpecialsPage`, added on 2026-11-26 (UC-3 was run again after it: 2 of 2 passed) |
-| **Command** | `ATS_Headless=true dotnet test` |
-| **Result** | ✅ **PASSED** – 14 of 14 executions passed |
+| **Plan de pruebas** | [TEST_PLAN.md](TEST_PLAN.md) |
+| **Fecha de ejecución** | 2026-11-25, 22:09:32 – 22:11:16 (hora local); con el código de este repositorio, salvo el tope de seguridad de 50 páginas en `SpecialsPage`, añadido el 2026-11-26 (después se volvió a ejecutar UC-3: pasaron 2 de 2) |
+| **Comando** | `ATS_Headless=true dotnet test` |
+| **Resultado** | ✅ **CORRECTO** – pasaron 14 de 14 ejecuciones |
 
-## 1. Summary
+## 1. Resumen
 
-| Metric | Value |
+| Métrica | Valor |
 |---|---|
-| Executions planned / run | 14 / 14 |
-| Passed | 14 (100 %) |
-| Failed | 0 |
-| Skipped | 0 |
-| Product defects found | 0 |
-| Wall-clock duration | 1 min 44 s |
-| Sum of test durations | 2 min 59 s (179.0 s) |
-| Parallel speed-up | ≈ 1.7× (3 feature classes running at the same time) |
+| Ejecuciones planificadas / ejecutadas | 14 / 14 |
+| Pasaron | 14 (100 %) |
+| Fallaron | 0 |
+| Omitidas | 0 |
+| Defectos del producto encontrados | 0 |
+| Duración real | 1 min 44 s |
+| Suma de las duraciones de las pruebas | 2 min 59 s (179,0 s) |
+| Aceleración por el paralelo | ≈ 1,7× (3 clases de feature a la vez) |
 
-| Use case | Executions | Passed | Failed |
+| Caso de uso | Ejecuciones | Pasaron | Fallaron |
 |---|---|---|---|
-| UC-1 Account registration | 4 | 4 | 0 |
-| UC-2 Registration form validation | 8 | 8 | 0 |
-| UC-3 Special offers | 2 | 2 | 0 |
+| UC-1 Registro de cuenta | 4 | 4 | 0 |
+| UC-2 Validación del formulario de registro | 8 | 8 | 0 |
+| UC-3 Ofertas especiales | 2 | 2 | 0 |
 | **Total** | **14** | **14** | **0** |
 
-## 2. Environment
+## 2. Entorno
 
-| Item | Value |
+| Elemento | Valor |
 |---|---|
-| OS | Fedora Linux 45 (kernel 7.3.5) |
-| .NET SDK | 10.0.115 (project targets net8.0) |
+| Sistema operativo | Fedora Linux 45 (kernel 7.3.5) |
+| .NET SDK | 10.0.115 (el proyecto apunta a net8.0) |
 | Chrome | 156.0.8078.79, headless |
 | Firefox | 161.0, headless |
 | Frameworks | xUnit 2.9.3, Reqnroll 3.3.4, Selenium 4.53.0, FluentAssertions 7.2.0, Serilog 4.4.0 |
-| Site | https://automationteststore.com |
+| Web | https://automationteststore.com |
 
-## 3. Results by test case
+## 3. Resultados por caso de prueba
 
-| ID | Title | Data | Chrome | Firefox |
+| ID | Título | Datos | Chrome | Firefox |
 |---|---|---|---|---|
-| TC-01 | Register a UK customer | `ukCustomer` | ✅ 14.7 s | ✅ 21.4 s |
-| TC-02 | Register a Spanish customer | `spainCustomer` | ✅ 14.5 s | ✅ 13.3 s |
-| TC-03 | Login name too short | 4 chars | ✅ 10.3 s | ✅ 9.5 s |
-| TC-04 | Login name at minimum | 5 chars | ✅ 38.4 s ¹ | ✅ 8.6 s |
-| TC-05 | Login name at maximum | 64 chars | ✅ 9.4 s | ✅ 8.6 s |
-| TC-06 | Login name too long | 65 chars | ✅ 8.8 s | ✅ 8.9 s |
-| TC-07 | All specials are discounted | – | ✅ 5.5 s | ✅ 7.1 s |
+| TC-01 | Registrar un cliente de Reino Unido | `ukCustomer` | ✅ 14,7 s | ✅ 21,4 s |
+| TC-02 | Registrar un cliente de España | `spainCustomer` | ✅ 14,5 s | ✅ 13,3 s |
+| TC-03 | Login name demasiado corto | 4 caracteres | ✅ 10,3 s | ✅ 9,5 s |
+| TC-04 | Login name en el mínimo | 5 caracteres | ✅ 38,4 s ¹ | ✅ 8,6 s |
+| TC-05 | Login name en el máximo | 64 caracteres | ✅ 9,4 s | ✅ 8,6 s |
+| TC-06 | Login name demasiado largo | 65 caracteres | ✅ 8,8 s | ✅ 8,9 s |
+| TC-07 | Todas las ofertas tienen descuento | – | ✅ 5,5 s | ✅ 7,1 s |
 
-¹ The home page did not load within 30 s; `HomePage.Open()` retried once and the test passed (see the log line "retrying once").
+¹ La página de inicio no cargó en 30 s; `HomePage.Open()` reintentó una vez y la prueba pasó (ver la línea del log "retrying once").
 
-## 4. Evidence from the execution log
+## 4. Evidencias del log de ejecución
 
-| Check | Observed value |
+| Comprobación | Valor observado |
 |---|---|
-| UC-1 *My Account* heading | `MY ACCOUNT John` / `MY ACCOUNT Lucia` (both browsers) |
-| UC-1 header | contains `Welcome back John` / `Welcome back Lucia` |
-| UC-2 error text (4 and 65 chars, and blank form) | `Login name must be alphanumeric only and between 5 and 64 characters!` |
-| UC-2 error text (5 and 64 chars) | empty – no length error |
-| UC-3 products found | 8 products on 1 page, all with old and new price, new price lower |
-| Parallelism | UC-1, UC-2 and UC-3 started at the same millisecond (22:09:32.267) on threads T19, T13, T20, each with its own browser |
+| UC-1, título de *My Account* | `MY ACCOUNT John` / `MY ACCOUNT Lucia` (en los dos navegadores) |
+| UC-1, cabecera | contiene `Welcome back John` / `Welcome back Lucia` |
+| UC-2, texto del error (4 y 65 caracteres, y formulario vacío) | `Login name must be alphanumeric only and between 5 and 64 characters!` |
+| UC-2, texto del error (5 y 64 caracteres) | vacío – sin error de longitud |
+| UC-3, productos encontrados | 8 productos en 1 página, todos con precio antiguo y nuevo, el nuevo menor |
+| Paralelo | UC-1, UC-2 y UC-3 empezaron en el mismo milisegundo (22:09:32.267) en los hilos T19, T13 y T20, cada uno con su propio navegador |
 
-Full step-by-step details: [execution-report.html](execution-report.html) (Reqnroll HTML report, 218 steps, all passed).
+Detalle completo paso a paso: [execution-report.html](execution-report.html) (informe HTML de Reqnroll, 218 pasos, todos correctos).
 
-## 5. Defects
+## 5. Defectos
 
-No product defects were found.
+No se encontraron defectos del producto.
 
-## 6. Observations
+## 6. Observaciones
 
-1. **Greeting uses the first name.** The task says "Welcome back &lt;your_username&gt;", but the site greets with the customer's *first name*, both in the header and on the *My Account* page. The tests check the first name from the test data.
-2. **A confirmation page comes first.** After registration the site shows "Your account has been created!"; *My Account* opens after clicking *Continue*. The scenario includes this step.
-3. **Specials fit on one page today.** The pagination path was verified in Chrome and Firefox with `limit=4` (2 pages of 4 products), but this run had a single page of 8 products.
-4. **No real speed difference between browsers.** Chrome took 102 s in total and Firefox 77 s, but 30 s of Chrome's time is the home-page retry in TC-04; without it the two are close. No functional difference.
-5. **Test data on the public site.** This run created 4 new customer accounts with generated login names.
-6. **Page-load timeouts in earlier runs.** On 23–24 November, before the retry existed, 3 of 10 full runs had such timeouts (5 test executions, both browsers), always while opening the home page; no assertion failed. The likely cause is in observation 7. The limit can be raised for one run with `ATS_PageLoadTimeoutSeconds=60`.
-7. **Retry, screenshots and the 503 (25 November).** Opening the home page is now retried once, and a failed scenario saves a screenshot. In 7 full runs, the retry recovered one real time-out, and 3 runs had one failure each, always after a form was sent: in 2 of them the screenshot shows the store answering *503 Service Unavailable*; the third (19:52, before screenshots were added) failed at the same point. No assertion of the tests failed. Those 7 runs came back to back (about 2 minutes apart), right after a script that loaded the home page 180 times; no other test run was using the store at the same time. Three later runs, alone and 3 minutes apart, passed 14/14 (this report is the third; it used the one retry), so the 503 most likely came from our own request rate on the public store.
+1. **El saludo usa el nombre de pila.** La tarea dice "Welcome back &lt;your_username&gt;", pero la web saluda con el *nombre de pila* del cliente, tanto en la cabecera como en la página *My Account*. Las pruebas comprueban el nombre de pila de los datos de prueba.
+2. **Primero sale una página de confirmación.** Tras el registro la web muestra "Your account has been created!"; *My Account* se abre al pulsar *Continue*. El escenario incluye este paso.
+3. **Hoy las ofertas caben en una página.** El recorrido de la paginación se verificó en Chrome y Firefox con `limit=4` (2 páginas de 4 productos), pero en esta ejecución había una sola página de 8 productos.
+4. **No hay diferencia real de velocidad entre navegadores.** Chrome tardó 102 s en total y Firefox 77 s, pero 30 s del tiempo de Chrome son el reintento de la página de inicio en TC-04; sin él, los dos quedan parecidos. No hay diferencias funcionales.
+5. **Datos de prueba en la web pública.** Esta ejecución creó 4 cuentas de cliente nuevas con login names generados.
+6. **Tiempos de carga agotados en ejecuciones anteriores.** El 23 y 24 de noviembre, antes de que existiera el reintento, 3 de 10 ejecuciones completas tuvieron estos tiempos agotados (5 ejecuciones de prueba, en los dos navegadores), siempre al abrir la página de inicio; ninguna comprobación falló. La causa probable está en la observación 7. El límite se puede subir para una ejecución con `ATS_PageLoadTimeoutSeconds=60`.
+7. **Reintento, capturas y el 503 (25 de noviembre).** Ahora la apertura de la página de inicio se reintenta una vez, y un escenario que falla guarda una captura. En 7 ejecuciones completas, el reintento recuperó un tiempo agotado real, y 3 ejecuciones tuvieron un fallo cada una, siempre después de enviar un formulario: en 2 de ellas la captura muestra a la tienda respondiendo *503 Service Unavailable*; la tercera (19:52, antes de añadir las capturas) falló en el mismo punto. No falló ninguna comprobación de las pruebas. Esas 7 ejecuciones fueron seguidas (unos 2 minutos entre una y otra), justo después de un script que cargó la página de inicio 180 veces; ninguna otra ejecución de pruebas usaba la tienda a la vez. Tres ejecuciones posteriores, solas y separadas 3 minutos, pasaron 14/14 (este informe es la tercera; usó el único reintento), así que lo más probable es que el 503 viniera de nuestro propio ritmo de peticiones a la tienda pública.
 
-## 7. Conclusion
+## 7. Conclusión
 
-All planned scenarios for UC-1, UC-2 and UC-3 passed in Chrome and Firefox, run in parallel, with data taken from `testdata.json` and the execution traced in the Serilog log. The exit criteria of the test plan are met.
+Todos los escenarios planificados de UC-1, UC-2 y UC-3 pasaron en Chrome y Firefox, ejecutados en paralelo, con los datos tomados de `testdata.json` y la ejecución registrada en el log de Serilog. Se cumplen los criterios de salida del plan de pruebas.
